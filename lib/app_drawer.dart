@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'app_model.dart';
 import 'catalog_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'register_screen.dart';
 
-enum AppPage { home, profile, catalog, register }
+enum AppPage { home, profile, catalog, favourites, register }
 
 /// The drawer is its own widget. Every top-level screen uses it.
 class AppDrawer extends StatelessWidget {
@@ -20,6 +21,8 @@ class AppDrawer extends StatelessWidget {
         return const ProfileScreen();
       case AppPage.catalog:
         return const CatalogScreen();
+      case AppPage.favourites:
+        return const CatalogScreen(initialTab: 2); // opens the Favourites tab
       case AppPage.register:
         return const RegisterScreen();
     }
@@ -89,6 +92,20 @@ class AppDrawer extends StatelessWidget {
           _tile(context, AppPage.home, Icons.home, 'Home'),
           _tile(context, AppPage.profile, Icons.person, 'Profile'),
           _tile(context, AppPage.catalog, Icons.storefront, 'Catalog'),
+          // Favourites tile with a live counter from the shared model.
+          ListenableBuilder(
+            listenable: appModel,
+            builder: (context, _) {
+              final count = appModel.favouriteCount;
+              return ListTile(
+                leading: const Icon(Icons.favorite),
+                title: const Text('Favourites'),
+                trailing: count > 0 ? Badge(label: Text('$count')) : null,
+                selected: current == AppPage.favourites,
+                onTap: () => _go(context, AppPage.favourites),
+              );
+            },
+          ),
           _tile(context, AppPage.register, Icons.app_registration, 'Registration'),
         ],
       ),

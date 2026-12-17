@@ -1,3 +1,4 @@
+import 'favourites_badge.dart';
 import 'app_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -158,7 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Registration'),
-        actions: const [ThemeToggleButton()],
+        actions: const [FavouritesBadge(), ThemeToggleButton()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

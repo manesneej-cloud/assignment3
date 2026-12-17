@@ -1,95 +1,78 @@
 import 'package:flutter/material.dart';
 import 'app_drawer.dart';
+import 'app_model.dart';
 import 'catalog_item.dart';
 import 'detail_screen.dart';
+import 'favourites_badge.dart';
 import 'item_views.dart';
 import 'theme_toggle.dart';
 
-/// VERSION 1 - LIFTED STATE.
-/// This StatefulWidget is the PARENT: it owns the item list and the
-/// favourites. It passes data DOWN (constructors) and gets changes UP
-/// (callbacks). Every change goes through setState.
-class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+/// VERSION 2 - CHANGENOTIFIER.
+/// No state and no callbacks here. The screen just reads the shared
+/// model inside a ListenableBuilder and rebuilds when it changes.
+class CatalogScreen extends StatelessWidget {
+  const CatalogScreen({super.key, this.initialTab = 0});
 
-  @override
-  State<CatalogScreen> createState() => _CatalogScreenState();
-}
+  final int initialTab; // 0 = List, 1 = Grid, 2 = Favourites
 
-class _CatalogScreenState extends State<CatalogScreen> {
-  final List<CatalogItem> _items = List.of(sampleItems);
-  final Set<String> _favourites = {}; // titles of favourite items
-
-  void _toggleFavourite(CatalogItem item) {
-    setState(() {
-      if (!_favourites.remove(item.title)) {
-        _favourites.add(item.title);
-      }
-    });
-  }
-
-  // Open the detail screen, wait for its result, then update the list.
-  Future<void> _openDetail(CatalogItem item) async {
+  // Open the detail screen, wait for its result, then update the model.
+  Future<void> _openDetail(BuildContext context, CatalogItem item) async {
     final deleted = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => DetailScreen(
-          item: item, // data passed forward
-          isFavourite: _favourites.contains(item.title),
-          onToggleFavourite: () => _toggleFavourite(item), // callback up
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => DetailScreen(item: item)), // data passed forward
     );
-
-    if (deleted == true && mounted) {
-      setState(() {
-        _items.remove(item);
-        _favourites.remove(item.title);
-      });
+    if (deleted == true) {
+      appModel.removeItem(item);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final favItems = _items.where((i) => _favourites.contains(i.title)).toList();
-    final count = _favourites.length;
-
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        drawer: const AppDrawer(current: AppPage.catalog),
-        appBar: AppBar(
-          title: const Text('Catalog'),
-          actions: const [ThemeToggleButton()],
-          bottom: TabBar(
-            tabs: [
-              const Tab(icon: Icon(Icons.view_list), text: 'List'),
-              const Tab(icon: Icon(Icons.grid_view), text: 'Grid'),
-              Tab(
-                icon: Badge(
-                  label: Text('$count'),
-                  isLabelVisible: count > 0,
-                  child: const Icon(Icons.favorite),
-                ),
-                text: 'Favourites',
+      initialIndex: initialTab,
+      child: ListenableBuilder(
+        listenable: appModel,
+        builder: (context, _) {
+          final count = appModel.favouriteCount;
+          void open(CatalogItem item) => _openDetail(context, item);
+
+          return Scaffold(
+            drawer: const AppDrawer(current: AppPage.catalog),
+            appBar: AppBar(
+              title: const Text('Catalog'),
+              actions: const [FavouritesBadge(), ThemeToggleButton()],
+              bottom: TabBar(
+                tabs: [
+                  const Tab(icon: Icon(Icons.view_list), text: 'List'),
+                  const Tab(icon: Icon(Icons.grid_view), text: 'Grid'),
+                  Tab(
+                    icon: Badge(
+                      label: Text('$count'),
+                      isLabelVisible: count > 0,
+                      child: const Icon(Icons.favorite),
+                    ),
+                    text: 'Favourites',
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        body: SafeArea(
-          child: TabBarView(
-            children: [
-              ItemListView(items: _items, favourites: _favourites, onOpen: _openDetail),
-              ItemGridView(items: _items, favourites: _favourites, onOpen: _openDetail),
-              ItemListView(
-                items: favItems,
-                favourites: _favourites,
-                onOpen: _openDetail,
-                emptyMessage: 'No favourites yet. Open an item and tap the heart.',
+            ),
+            body: SafeArea(
+              child: TabBarView(
+                children: [
+                  ItemListView(items: appModel.items, favourites: appModel.favourites, onOpen: open),
+                  ItemGridView(items: appModel.items, favourites: appModel.favourites, onOpen: open),
+                  ItemListView(
+                    items: appModel.favouriteItems,
+                    favourites: appModel.favourites,
+                    onOpen: open,
+                    emptyMessage: 'No favourites yet. Open an item and tap the heart.',
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -1,6 +1,6 @@
 
 import 'app_drawer.dart';
-
+import 'favourites_badge.dart';
 import 'package:flutter/material.dart';
 import 'theme_toggle.dart';
 
@@ -17,7 +17,7 @@ class ProfileScreen extends StatelessWidget {
       drawer: const AppDrawer(current: AppPage.profile),
       appBar: AppBar(
         title: const Text('Profile Card'),
-        actions: const [ThemeToggleButton()],
+       actions: const [FavouritesBadge(), ThemeToggleButton()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

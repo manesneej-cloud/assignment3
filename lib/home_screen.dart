@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'app_drawer.dart';
+import 'app_model.dart';
 import 'catalog_screen.dart';
+import 'favourites_badge.dart';
 import 'profile_screen.dart';
 import 'register_screen.dart';
 import 'theme_toggle.dart';
@@ -19,7 +21,7 @@ class HomeScreen extends StatelessWidget {
       drawer: const AppDrawer(current: AppPage.home),
       appBar: AppBar(
         title: const Text('Home'),
-        actions: const [ThemeToggleButton()],
+        actions: const [FavouritesBadge(), ThemeToggleButton()],
       ),
       body: SafeArea(
         child: ListView(
@@ -36,6 +38,21 @@ class HomeScreen extends StatelessWidget {
               title: 'Catalog',
               subtitle: 'List, grid and favourites (tabs)',
               onTap: () => _open(context, const CatalogScreen()),
+            ),
+            _HomeCard(
+              icon: Icons.favorite,
+              title: 'Favourites',
+              subtitle: 'Items you marked with a heart',
+              onTap: () => _open(context, const CatalogScreen(initialTab: 2)),
+              // Live counter: it listens to the shared model.
+              trailing: ListenableBuilder(
+                listenable: appModel,
+                builder: (context, _) => Badge(
+                  label: Text('${appModel.favouriteCount}'),
+                  isLabelVisible: appModel.favouriteCount > 0,
+                  child: const Icon(Icons.chevron_right),
+                ),
+              ),
             ),
             _HomeCard(
               icon: Icons.app_registration,
