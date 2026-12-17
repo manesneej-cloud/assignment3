@@ -1,11 +1,7 @@
 import 'app_drawer.dart';
-return Scaffold (
-  drawer: const AppDrawer(current: AppPage.register),
-)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme_toggle.dart';
-
 /// One submitted registration (password is NOT stored).
 class Registration {
   final String name;

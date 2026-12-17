@@ -1,8 +1,6 @@
 
 import 'app_drawer.dart';
-return Scaffold (
-  drawer: const AppDrawer(current: AppPage.profile),
-)
+
 import 'package:flutter/material.dart';
 import 'theme_toggle.dart';
 
@@ -16,6 +14,7 @@ class ProfileScreen extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     return Scaffold(
+      drawer: const AppDrawer(current: AppPage.profile),
       appBar: AppBar(
         title: const Text('Profile Card'),
         actions: const [ThemeToggleButton()],
